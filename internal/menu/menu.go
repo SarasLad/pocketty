@@ -7,6 +7,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
+// SelectMsg is sent when the player picks a game.
+type SelectMsg struct{ Name string }
+
 type Model struct {
 	items  []string
 	cursor int
@@ -31,6 +34,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.cursor < len(m.items)-1 {
 				m.cursor++
 			}
+		case "enter":
+			name := m.items[m.cursor]
+			return m, func() tea.Msg { return SelectMsg{Name: name} }	
 		}
 	}
 	return m, nil
@@ -46,7 +52,7 @@ func (m Model) View() tea.View {
 		}
 		fmt.Fprintf(&b, "%s%s\n", cursor, item)
 	}
-	b.WriteString("\n↑/↓ move • q quit\n")
+	b.WriteString("\n↑/↓ move • enter play • q quit\n")
 
 	v := tea.NewView(b.String())
 	v.AltScreen = true
