@@ -22,7 +22,7 @@ func New() Model {
 	return Model{menu: menu.New()}
 }
 
-func (m Model) Init() tea.Cmd { return nil }
+func (m Model) Init() tea.Cmd { return m.menu.Init() }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
@@ -44,6 +44,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.active = start()
 		m.active, _ = m.active.Update(m.size)
 		return m, m.active.Init()
+
+	case menu.TickMsg:
+		// Frame ticks always go to the menu, even while a game is open,
+		// so the animation never stops or doubles up when you come back.
+		var cmd tea.Cmd
+		m.menu, cmd = m.menu.Update(msg)
+		return m, cmd
 
 	case game.BackMsg:
 		m.active = nil
