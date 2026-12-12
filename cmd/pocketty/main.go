@@ -5,7 +5,7 @@ import (
 	"os"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/SarasLad/pocketty/internal/menu"
+	"github.com/SarasLad/pocketty/internal/app"
 )
 
 var version = "dev"
@@ -15,7 +15,7 @@ func main() {
 		fmt.Printf("pocketty %s\n", version)
 		return
 	}
-	if _, err := tea.NewProgram(menu.New()).Run(); err != nil {
+	if _, err := tea.NewProgram(app.New()).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
