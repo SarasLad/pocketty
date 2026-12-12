@@ -5,11 +5,13 @@ import (
 	"github.com/SarasLad/pocketty/internal/game"
 	"github.com/SarasLad/pocketty/internal/game2048"
 	"github.com/SarasLad/pocketty/internal/menu"
+	"github.com/SarasLad/pocketty/internal/snake"
 )
 
 // games maps menu entries to constructors. Adding a game = adding a line.
 var games = map[string]func() tea.Model{
 	"2048": func() tea.Model { return game2048.New() },
+	"Snake": func() tea.Model { return snake.New() },
 }
 
 type Model struct {
