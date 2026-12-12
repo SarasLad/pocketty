@@ -2,7 +2,10 @@ module github.com/SarasLad/pocketty
 
 go 1.27.4
 
-require charm.land/bubbletea/v2 v2.3.0
+require (
+	charm.land/bubbletea/v2 v2.3.0
+	charm.land/lipgloss/v2 v2.1.1
+)
 
 require (
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect

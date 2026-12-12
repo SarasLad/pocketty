@@ -13,34 +13,55 @@ var games = map[string]func() tea.Model{
 }
 
 type Model struct {
-	menu    tea.Model
-	current tea.Model
+	menu   tea.Model
+	active tea.Model // nil while the menu is showing
+	size   tea.WindowSizeMsg
 }
 
 func New() Model {
-	m := menu.New()
-	return Model{menu: m, current: m}
+	return Model{menu: menu.New()}
 }
 
 func (m Model) Init() tea.Cmd { return nil }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case menu.SelectMsg:
-		if start, ok := games[msg.Name]; ok {
-			m.menu = m.current // remember the menu's cursor
-			m.current = start()
-			return m, m.current.Init()
+	case tea.WindowSizeMsg:
+		m.size = msg
+		m.menu, _ = m.menu.Update(msg)
+		if m.active != nil {
+			var cmd tea.Cmd
+			m.active, cmd = m.active.Update(msg)
+			return m, cmd
 		}
 		return m, nil
+
+	case menu.SelectMsg:
+		start, ok := games[msg.Name]
+		if !ok {
+			return m, nil
+		}
+		m.active = start()
+		m.active, _ = m.active.Update(m.size)
+		return m, m.active.Init()
+
 	case game.BackMsg:
-		m.current = m.menu
+		m.active = nil
 		return m, nil
 	}
 
 	var cmd tea.Cmd
-	m.current, cmd = m.current.Update(msg)
+	if m.active != nil {
+		m.active, cmd = m.active.Update(msg)
+	} else {
+		m.menu, cmd = m.menu.Update(msg)
+	}
 	return m, cmd
 }
 
-func (m Model) View() tea.View { return m.current.View() }
+func (m Model) View() tea.View {
+	if m.active != nil {
+		return m.active.View()
+	}
+	return m.menu.View()
+}

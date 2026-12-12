@@ -1,10 +1,10 @@
 package menu
 
 import (
-	"fmt"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/SarasLad/pocketty/internal/ui"
 )
 
 // SelectMsg is sent when the player picks a game.
@@ -13,6 +13,7 @@ type SelectMsg struct{ Name string }
 type Model struct {
 	items  []string
 	cursor int
+	w, h   int
 }
 
 func New() Model {
@@ -22,8 +23,11 @@ func New() Model {
 func (m Model) Init() tea.Cmd { return nil }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if key, ok := msg.(tea.KeyPressMsg); ok {
-		switch key.String() {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.w, m.h = msg.Width, msg.Height
+	case tea.KeyPressMsg:
+		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
 		case "up", "k":
@@ -36,25 +40,24 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "enter":
 			name := m.items[m.cursor]
-			return m, func() tea.Msg { return SelectMsg{Name: name} }	
+			return m, func() tea.Msg { return SelectMsg{Name: name} }
 		}
 	}
 	return m, nil
 }
 
 func (m Model) View() tea.View {
-	var b strings.Builder
-	b.WriteString("pocketty\n\n")
+	rows := []string{ui.Title.Render("pocketty"), ""}
 	for i, item := range m.items {
-		cursor := "  "
 		if i == m.cursor {
-			cursor = "> "
+			rows = append(rows, ui.Accent.Render("▸ "+item))
+		} else {
+			rows = append(rows, "  "+item)
 		}
-		fmt.Fprintf(&b, "%s%s\n", cursor, item)
 	}
-	b.WriteString("\n↑/↓ move • enter play • q quit\n")
+	rows = append(rows, "", ui.Muted.Render("↑/↓ move · enter play · q quit"))
 
-	v := tea.NewView(b.String())
+	v := tea.NewView(ui.Center(m.w, m.h, strings.Join(rows, "\n")))
 	v.AltScreen = true
 	return v
 }

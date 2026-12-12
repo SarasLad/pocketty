@@ -2,15 +2,17 @@ package game2048
 
 import (
 	"fmt"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/SarasLad/pocketty/internal/game"
+	"github.com/SarasLad/pocketty/internal/ui"
 )
 
 type Model struct {
 	board *Board
 	score int
+	w, h  int
 }
 
 func New() Model { return Model{board: NewBoard()} }
@@ -18,18 +20,26 @@ func New() Model { return Model{board: NewBoard()} }
 func (m Model) Init() tea.Cmd { return nil }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	key, ok := msg.(tea.KeyPressMsg)
-	if !ok {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.w, m.h = msg.Width, msg.Height
 		return m, nil
+	case tea.KeyPressMsg:
+		return m.onKey(msg)
 	}
+	return m, nil
+}
 
+func (m Model) onKey(key tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch key.String() {
 	case "ctrl+c":
 		return m, tea.Quit
 	case "q", "esc":
 		return m, func() tea.Msg { return game.BackMsg{} }
 	case "r":
-		return New(), nil
+		fresh := New()
+		fresh.w, fresh.h = m.w, m.h
+		return fresh, nil
 	}
 
 	if m.board.Over() {
@@ -38,13 +48,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	var dir Dir
 	switch key.String() {
-	case "left", "h":
+	case "left", "h", "a":
 		dir = Left
-	case "right", "l":
+	case "right", "l", "d":
 		dir = Right
-	case "up", "k":
+	case "up", "k", "w":
 		dir = Up
-	case "down", "j":
+	case "down", "j", "s":
 		dir = Down
 	default:
 		return m, nil
@@ -58,28 +68,23 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
-	var b strings.Builder
-	fmt.Fprintf(&b, "2048   score %d\n\n", m.score)
-	for r := 0; r < Size; r++ {
-		for c := 0; c < Size; c++ {
-			if v := m.board.Cell(r, c); v == 0 {
-				b.WriteString("     .")
-			} else {
-				fmt.Fprintf(&b, "%6d", v)
-			}
-		}
-		b.WriteString("\n\n")
-	}
+	l := pickLayout(m.w, m.h)
 
+	header := ui.Title.Render("2048") + "  " + ui.Muted.Render(fmt.Sprintf("score %d", m.score))
+	help := ui.Muted.Render("arrows/hjkl/wasd move\nr restart · q back")
+
+	parts := []string{header, "", renderBoard(m.board, l), ""}
 	switch {
 	case m.board.Over():
-		b.WriteString("Game over! r to restart\n")
+		parts = append(parts, ui.Accent.Render("Game over!")+ui.Muted.Render("  r to restart"))
 	case m.board.Max() >= 2048:
-		b.WriteString("You made 2048! Keep going\n")
+		parts = append(parts, ui.Accent.Render("You made 2048! Keep going"))
 	}
-	b.WriteString("arrows or hjkl: move\nr: restart   q: back\n")
+	parts = append(parts, help)
 
-	v := tea.NewView(b.String())
+	content := lipgloss.JoinVertical(lipgloss.Center, parts...)
+
+	v := tea.NewView(ui.Center(m.w, m.h, content))
 	v.AltScreen = true
 	return v
 }
