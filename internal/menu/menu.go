@@ -29,7 +29,7 @@ type Model struct {
 }
 
 func New() Model {
-	return Model{items: []string{"2048", "Snake", "Minesweeper"}}
+	return Model{items: []string{"2048", "Snake", "Minesweeper", "Breach"}}
 }
 
 func (m Model) Init() tea.Cmd { return tick() }
@@ -62,8 +62,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
-	showBanner := m.w >= ui.BannerWidth && m.h >= 10
-	showScene := m.w >= 22 && m.h >= 16
+	showBanner := m.w >= ui.BannerWidth && m.h >= 7+len(m.items)
+	showScene := m.w >= 22 && m.h >= 13+len(m.items)
 
 	var parts []string
 	if showBanner {
