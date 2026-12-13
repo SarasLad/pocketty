@@ -3,20 +3,9 @@ package app
 import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/SarasLad/pocketty/internal/game"
-	"github.com/SarasLad/pocketty/internal/game2048"
 	"github.com/SarasLad/pocketty/internal/menu"
-	"github.com/SarasLad/pocketty/internal/snake"
-	"github.com/SarasLad/pocketty/internal/minesweeper"
-	"github.com/SarasLad/pocketty/internal/breach"
+	"github.com/SarasLad/pocketty/internal/registry"
 )
-
-// games maps menu entries to constructors. Adding a game = adding a line.
-var games = map[string]func() tea.Model{
-	"2048": func() tea.Model { return game2048.New() },
-	"Snake": func() tea.Model { return snake.New() },
-	"Minesweeper": func() tea.Model { return minesweeper.New() },
-	"Breach": func() tea.Model { return breach.New() },
-}
 
 type Model struct {
 	menu   tea.Model
@@ -42,21 +31,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case menu.SelectMsg:
-		start, ok := games[msg.Name]
-		if !ok {
-			return m, nil
-		}
-		m.active = start()
-		m.active, _ = m.active.Update(m.size)
-		return m, m.active.Init()
-
 	case menu.TickMsg:
 		// Frame ticks always go to the menu, even while a game is open,
 		// so the animation never stops or doubles up when you come back.
 		var cmd tea.Cmd
 		m.menu, cmd = m.menu.Update(msg)
 		return m, cmd
+
+	case menu.SelectMsg:
+		info, ok := registry.Lookup(msg.Name)
+		if !ok {
+			return m, nil
+		}
+		m.active = info.New()
+		m.active, _ = m.active.Update(m.size)
+		return m, m.active.Init()
 
 	case game.BackMsg:
 		m.active = nil

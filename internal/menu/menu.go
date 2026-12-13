@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/SarasLad/pocketty/internal/ui"
+	"github.com/SarasLad/pocketty/internal/registry"
 )
 
 // SelectMsg is sent when the player picks a game.
@@ -29,7 +30,12 @@ type Model struct {
 }
 
 func New() Model {
-	return Model{items: []string{"2048", "Snake", "Minesweeper", "Breach"}}
+	games := registry.All()
+	items := make([]string, len(games))
+	for i, g := range games {
+		items[i] = g.Name
+	}
+	return Model{items: items}
 }
 
 func (m Model) Init() tea.Cmd { return tick() }
