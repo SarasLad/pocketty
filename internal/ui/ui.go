@@ -1,6 +1,10 @@
 package ui
 
-import "charm.land/lipgloss/v2"
+import (
+	"strings"
+
+	"charm.land/lipgloss/v2"
+)
 
 var (
 	Title  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#edc22e"))
@@ -15,4 +19,11 @@ func Center(w, h int, content string) string {
 		return content
 	}
 	return lipgloss.Place(w, h, lipgloss.Center, lipgloss.Center, content)
+}
+
+var body = lipgloss.NewStyle().Foreground(lipgloss.Color("#cfd8e3"))
+
+// HowTo renders a "how to play" block: a heading, then the given lines.
+func HowTo(lines ...string) string {
+	return Accent.Render("HOW TO PLAY") + "\n" + body.Render(strings.Join(lines, "\n"))
 }
