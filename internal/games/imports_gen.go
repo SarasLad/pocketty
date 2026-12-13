@@ -7,4 +7,5 @@ import (
 	_ "github.com/SarasLad/pocketty/internal/games/game2048"
 	_ "github.com/SarasLad/pocketty/internal/games/minesweeper"
 	_ "github.com/SarasLad/pocketty/internal/games/snake"
+	_ "github.com/SarasLad/pocketty/internal/games/survivor"
 )
