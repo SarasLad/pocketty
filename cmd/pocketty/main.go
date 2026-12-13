@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/SarasLad/pocketty/internal/app"
+	_ "github.com/SarasLad/pocketty/internal/games" // registers every game
 )
 
 var version = "dev"
