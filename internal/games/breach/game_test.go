@@ -41,7 +41,7 @@ func TestPickRules(t *testing.T) {
 
 func TestWin(t *testing.T) {
 	g := testGame()
-	g.Pick(0, 0) // A
+	g.Pick(0, 0)       // A
 	if !g.Pick(1, 0) { // D, same column: completes the target
 		t.Fatal("pick rejected")
 	}

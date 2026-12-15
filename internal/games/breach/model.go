@@ -40,8 +40,8 @@ type Model struct {
 	limit    time.Duration
 	left     time.Duration
 	timedOut bool
-	cur      int // index along the active line
-	intro bool // showing the how-to screen
+	cur      int  // index along the active line
+	intro    bool // showing the how-to screen
 	w, h     int
 }
 
