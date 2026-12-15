@@ -22,6 +22,7 @@ internal/menu/       animated main menu
 internal/registry/   how games announce themselves
 internal/games/      one sub-package per game
 internal/ui/         shared styles and helpers
+internal/gfx/        pixel canvas (half-block graphics) for games that want it
 tools/genimports/    generator that links the games into the binary
 ```
 
