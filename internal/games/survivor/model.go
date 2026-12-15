@@ -38,12 +38,12 @@ func tick(gen int64) tea.Cmd {
 var howTo = []string{
 	"Survive 3:00 and you win.",
 	"You auto-shoot nearby foes.",
-	"Tap a direction: you keep",
-	"running until you tap another",
-	"or press space to stop.",
+	"Steer: arrows, wasd or hjkl.",
+	"You keep running until you",
+	"tap another way or space.",
 	"Walk over gems for XP and",
 	"pick an upgrade each level.",
-	"Don't let HP reach zero!",
+	"p pause · r restart · q back",
 }
 
 type Model struct {
@@ -52,6 +52,8 @@ type Model struct {
 	gen    int64
 	cursor int // selected upgrade while choosing
 	intro  bool
+	tile   int      // pixels per tile
+	fx     []effect // spark bursts
 	w, h   int
 }
 
@@ -59,17 +61,24 @@ func New() Model { return Model{intro: true} }
 
 func (m Model) Init() tea.Cmd { return nil }
 
-// fit picks the arena size (in cells) for the terminal.
-func fit(w, h int) (cols, rows int) {
+// fit picks the arena size (in tiles) and the tile size (in pixels).
+func fit(w, h int) (cols, rows, tile int) {
 	if w <= 0 || h <= 0 {
-		return 18, 10
+		return 20, 10, 3
 	}
-	return clamp((w-2)/2, 12, 24), clamp(h-7, 7, 14)
+	px := max(h-3, 8) * 2 // pixel rows left for the picture after the HUD and status
+	tile = 3
+	if w >= 56 && px >= 32 {
+		tile = 4
+	}
+	return clamp(w/tile, 12, 32), clamp(px/tile, 7, 16), tile
 }
 
 func (m Model) fresh() Model {
-	cols, rows := fit(m.w, m.h)
+	cols, rows, tile := fit(m.w, m.h)
 	m.g = NewGame(cols, rows, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+	m.tile = tile
+	m.fx = nil
 	m.state = stateReady
 	m.cursor = 0
 	m.gen = gens.Add(1)
@@ -105,6 +114,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.g.Step()
+		m.fx = stepEffects(m.fx, m.g.Hits)
 		switch {
 		case m.g.Over:
 			m.state = stateOver
@@ -241,12 +251,7 @@ func (m Model) View() tea.View {
 		return m.chooseView()
 	}
 
-	parts := []string{hud(m.g), renderBoard(m.g), m.statusLine()}
-	// On very short screens, drop the help text to keep the arena visible.
-	if m.h <= 0 || m.h >= m.g.H+7 {
-		parts = append(parts, ui.Muted.Render("arrows/wasd steer · space stop\np pause · r restart · q back"))
-	}
-
+	parts := []string{hud(m.g), renderScene(m.g, m.fx, m.tile), m.statusLine()}
 	v = tea.NewView(ui.Center(m.w, m.h, lipgloss.JoinVertical(lipgloss.Center, parts...)))
 	v.AltScreen = true
 	return v
