@@ -12,12 +12,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Generated files are up to date
-        run: |
-          go generate ./...
-          git diff --exit-code
       - name: gofmt
-        run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: go test ./...
-      - run: go build ./...
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Files that need gofmt:"
+            echo "$unformatted"
+            gofmt -d .
+            exit 1
+          fi

@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/SarasLad/pocketty/internal/ui"
 	"github.com/SarasLad/pocketty/internal/registry"
+	"github.com/SarasLad/pocketty/internal/ui"
 )
 
 // SelectMsg is sent when the player picks a game.
