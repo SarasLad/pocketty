@@ -7,7 +7,7 @@
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 
-![pocketty demo](docs/demo.gif)
+![pocketty demo](https://raw.githubusercontent.com/SarasLad/pocketty/main/docs/demo.gif)
 
 </div>
 
