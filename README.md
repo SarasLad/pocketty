@@ -1,9 +1,10 @@
-<div align="center">
+ <div align="center">
 
 # 🕹️ pocketty
 
 **A pocket-sized arcade that lives in your terminal.**
 
+[![Website](https://img.shields.io/badge/Website-pocketty.saraslad.com-8A2BE2)](https://pocketty.saraslad.com)
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -25,6 +26,8 @@ No downloads full of launchers, no accounts, no ads. Just open your terminal, pi
 | 🏎️ **Apex** | Three laps, five rivals, one chequered flag |
 
 ## 🚀 Play
+
+🌐 **Website:** [pocketty.saraslad.com](https://pocketty.saraslad.com)
 
 With [Node.js](https://nodejs.org/) installed, run:
 
