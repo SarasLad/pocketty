@@ -1,9 +1,0 @@
-{
-  "name": "pocketty",
-  "version": "0.1.0",
-  "description": "A pocket-sized arcade that lives in your terminal",
-  "license": "MIT",
-  "bin": { "pocketty": "cli.js" },
-  "files": ["cli.js", "dist/"],
-  "repository": { "type": "git", "url": "git+https://github.com/SarasLad/pocketty.git" }
-}
