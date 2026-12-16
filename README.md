@@ -52,7 +52,6 @@ go run ./cmd/pocketty
 ## 🗺️ Coming up
 
 - Ready-made downloads, so you don't need Go
-- Play with `npx pocketty`
 - More games: a dungeon crawler, tower defence, light cycles and more
 
 ## 🤝 Contributing
