@@ -26,7 +26,13 @@ No downloads full of launchers, no accounts, no ads. Just open your terminal, pi
 
 ## 🚀 Play
 
-You'll need [Go](https://go.dev/dl/) installed.
+With [Node.js](https://nodejs.org/) installed, run:
+
+```bash
+npx pocketty
+```
+
+Or run it from source with [Go](https://go.dev/dl/):
 
 ```bash
 git clone https://github.com/SarasLad/pocketty.git
