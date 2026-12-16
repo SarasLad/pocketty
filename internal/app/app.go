@@ -62,8 +62,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
+	var v tea.View
 	if m.active != nil {
-		return m.active.View()
+		v = m.active.View()
+	} else {
+		v = m.menu.View()
 	}
-	return m.menu.View()
+	v.AltScreen = true
+	return v
 }
