@@ -68,16 +68,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
-	showBanner := m.w >= ui.BannerWidth && m.h >= 7+len(m.items)
-	showScene := m.w >= 22 && m.h >= 13+len(m.items)
-
-	var parts []string
-	if showBanner {
-		parts = append(parts, ui.Banner(), "")
-	} else {
-		parts = append(parts, ui.Title.Render("pocketty"), "")
+	title := ui.Title.Render("pocketty")
+	switch {
+	case m.w >= lipgloss.Width(bigBanner) && m.h >= lipgloss.Height(bigBanner)+len(m.items)+3:
+		title = bigBanner
+	case m.w >= ui.BannerWidth && m.h >= 7+len(m.items):
+		title = ui.Banner()
 	}
-	if showScene {
+	parts := []string{title, ""}
+
+	if m.w >= 22 && m.h >= lipgloss.Height(title)+len(m.items)+9 {
 		parts = append(parts, renderScene(m.frame, min(m.w-2, maxScene)), "")
 	}
 
