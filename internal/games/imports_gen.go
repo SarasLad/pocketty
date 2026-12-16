@@ -3,6 +3,7 @@
 package games
 
 import (
+	_ "github.com/SarasLad/pocketty/internal/games/apex"
 	_ "github.com/SarasLad/pocketty/internal/games/breach"
 	_ "github.com/SarasLad/pocketty/internal/games/game2048"
 	_ "github.com/SarasLad/pocketty/internal/games/minesweeper"
