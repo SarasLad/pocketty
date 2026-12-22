@@ -18,7 +18,7 @@ type SelectMsg struct{ Name string }
 type TickMsg struct{}
 
 const frameDelay = 125 * time.Millisecond // ~8 frames per second
-const visibleRows = 6 // games shown before the list scrolls
+const visibleRows = 6                     // games shown before the list scrolls
 
 func tick() tea.Cmd {
 	return tea.Tick(frameDelay, func(time.Time) tea.Msg { return TickMsg{} })
@@ -55,15 +55,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c", "q":
 			return m, tea.Quit
 		case "up", "k":
-	if m.cursor > 0 {
-		m.cursor--
-		m.scroll()
-	}
-case "down", "j":
-	if m.cursor < len(m.items)-1 {
-		m.cursor++
-		m.scroll()
-	}
+			if m.cursor > 0 {
+				m.cursor--
+				m.scroll()
+			}
+		case "down", "j":
+			if m.cursor < len(m.items)-1 {
+				m.cursor++
+				m.scroll()
+			}
 		case "enter":
 			name := m.items[m.cursor]
 			return m, func() tea.Msg { return SelectMsg{Name: name} }
@@ -107,11 +107,11 @@ func (m Model) list() string {
 		// Both lines are always there, so the menu doesn't jump while scrolling.
 		above, below := " ", " "
 		if m.offset > 0 {
-	above = ui.Muted.Render("▲")
-}
-if hidden := n - m.offset - shown; hidden > 0 {
-	below = ui.Muted.Render("▼")
-}
+			above = ui.Muted.Render("▲")
+		}
+		if hidden := n - m.offset - shown; hidden > 0 {
+			below = ui.Muted.Render("▼")
+		}
 		rows = append([]string{above, ""}, append(rows, "", below)...)
 	}
 	return strings.Join(rows, "\n")
@@ -119,9 +119,9 @@ if hidden := n - m.offset - shown; hidden > 0 {
 
 func (m Model) View() tea.View {
 	shown := len(m.items)
-if shown > visibleRows {
-	shown = visibleRows + 4
-}
+	if shown > visibleRows {
+		shown = visibleRows + 4
+	}
 	title := ui.Title.Render("pocketty")
 	switch {
 	case m.w >= lipgloss.Width(bigBanner) && m.h >= lipgloss.Height(bigBanner)+shown+3:
