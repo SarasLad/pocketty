@@ -24,6 +24,7 @@ No downloads full of launchers, no accounts, no ads. Just open your terminal, pi
 | 🔓 **Breach** | Crack the codes before the timer runs out |
 | ⚔️ **Survivor** | Stay alive for three minutes as the swarm closes in |
 | 🏎️ **Apex** | Three laps, five rivals, one chequered flag |
+| 🪐 **Orbit** | Bend your shot around planets and hit the target |
 
 ## 🚀 Play
 
