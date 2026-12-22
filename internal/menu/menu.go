@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -17,6 +18,7 @@ type SelectMsg struct{ Name string }
 type TickMsg struct{}
 
 const frameDelay = 125 * time.Millisecond // ~8 frames per second
+const visibleRows = 6                     // games shown before the list scrolls
 
 func tick() tea.Cmd {
 	return tea.Tick(frameDelay, func(time.Time) tea.Msg { return TickMsg{} })
@@ -27,6 +29,7 @@ type Model struct {
 	cursor int
 	w, h   int
 	frame  int
+	offset int // index of the first visible game
 }
 
 func New() Model {
@@ -54,10 +57,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "up", "k":
 			if m.cursor > 0 {
 				m.cursor--
+				m.scroll()
 			}
 		case "down", "j":
 			if m.cursor < len(m.items)-1 {
 				m.cursor++
+				m.scroll()
 			}
 		case "enter":
 			name := m.items[m.cursor]
@@ -67,29 +72,70 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// scroll moves the window so the cursor stays visible.
+func (m *Model) scroll() {
+	if m.cursor < m.offset {
+		m.offset = m.cursor
+	}
+	if m.cursor >= m.offset+visibleRows {
+		m.offset = m.cursor - visibleRows + 1
+	}
+}
+
+// list renders the visible games, with hints for any that are hidden.
+func (m Model) list() string {
+	n := len(m.items)
+	shown := min(n, visibleRows)
+
+	width := 0
+	for _, item := range m.items {
+		width = max(width, lipgloss.Width(item))
+	}
+
+	rows := make([]string, shown)
+	for row := range rows {
+		i := m.offset + row
+		name := fmt.Sprintf("%-*s", width, m.items[i])
+		if i == m.cursor {
+			rows[row] = ui.Accent.Render("▸ " + name)
+		} else {
+			rows[row] = "  " + name
+		}
+	}
+
+	if n > visibleRows {
+		// Both lines are always there, so the menu doesn't jump while scrolling.
+		above, below := " ", " "
+		if m.offset > 0 {
+			above = ui.Muted.Render("▲")
+		}
+		if hidden := n - m.offset - shown; hidden > 0 {
+			below = ui.Muted.Render("▼")
+		}
+		rows = append([]string{above, ""}, append(rows, "", below)...)
+	}
+	return strings.Join(rows, "\n")
+}
+
 func (m Model) View() tea.View {
+	shown := len(m.items)
+	if shown > visibleRows {
+		shown = visibleRows + 4
+	}
 	title := ui.Title.Render("pocketty")
 	switch {
-	case m.w >= lipgloss.Width(bigBanner) && m.h >= lipgloss.Height(bigBanner)+len(m.items)+3:
+	case m.w >= lipgloss.Width(bigBanner) && m.h >= lipgloss.Height(bigBanner)+shown+3:
 		title = bigBanner
-	case m.w >= ui.BannerWidth && m.h >= 7+len(m.items):
+	case m.w >= ui.BannerWidth && m.h >= 7+shown:
 		title = ui.Banner()
 	}
 	parts := []string{title, ""}
 
-	if m.w >= 22 && m.h >= lipgloss.Height(title)+len(m.items)+9 {
+	if m.w >= 22 && m.h >= lipgloss.Height(title)+shown+9 {
 		parts = append(parts, renderScene(m.frame, min(m.w-2, maxScene)), "")
 	}
 
-	rows := make([]string, len(m.items))
-	for i, item := range m.items {
-		if i == m.cursor {
-			rows[i] = ui.Accent.Render("▸ " + item)
-		} else {
-			rows[i] = "  " + item
-		}
-	}
-	parts = append(parts, strings.Join(rows, "\n"), "", ui.Muted.Render("↑/↓ move · enter play · q quit"))
+	parts = append(parts, m.list(), "", ui.Muted.Render("↑/↓ move · enter play · q quit"))
 
 	content := lipgloss.JoinVertical(lipgloss.Center, parts...)
 
